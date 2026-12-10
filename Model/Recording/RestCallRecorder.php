@@ -13,7 +13,7 @@ use Hryvinskyi\ActivityLog\Api\ActivityBuilderInterface;
 use Hryvinskyi\ActivityLog\Api\ActivityRecorderInterface;
 use Hryvinskyi\ActivityLog\Api\MillisecondClockInterface;
 use Hryvinskyi\ApiLogger\Api\LogEntryRepositoryInterface;
-use Magento\Framework\HTTP\PhpEnvironment\RemoteAddress;
+use Hryvinskyi\ClientAddress\Api\ClientAddressInterface;
 use Magento\Store\Model\StoreManagerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -22,7 +22,8 @@ use Psr\Log\LoggerInterface;
  *
  * Nothing is stored when the journal records nothing: an entry lives as long as its activity. The secrets the
  * endpoint carries are masked before anything is built from it, so the stored endpoint and the activity's action
- * never hold them. Recording never breaks the call; a failure to record is logged.
+ * never hold them. The entry's address is the visitor's address the store's client-address reader answers. Recording
+ * never breaks the call; a failure to record is logged.
  *
  * @phpstan-import-type CapturedCall from RestCallCapture
  */
@@ -41,7 +42,7 @@ class RestCallRecorder
      * @param ActivityRecorderInterface $activityRecorder
      * @param LogEntryRepositoryInterface $logEntryRepository
      * @param StoreManagerInterface $storeManager
-     * @param RemoteAddress $remoteAddress
+     * @param ClientAddressInterface $clientAddress
      * @param MillisecondClockInterface $clock
      * @param LoggerInterface $logger
      * @param ErrorMessage $errorMessage
@@ -56,7 +57,7 @@ class RestCallRecorder
         private readonly ActivityRecorderInterface $activityRecorder,
         private readonly LogEntryRepositoryInterface $logEntryRepository,
         private readonly StoreManagerInterface $storeManager,
-        private readonly RemoteAddress $remoteAddress,
+        private readonly ClientAddressInterface $clientAddress,
         private readonly MillisecondClockInterface $clock,
         private readonly LoggerInterface $logger,
         private readonly ErrorMessage $errorMessage,
@@ -96,7 +97,7 @@ class RestCallRecorder
                 return;
             }
 
-            $ipAddress = (string) $this->remoteAddress->getRemoteAddress();
+            $ipAddress = $this->clientAddress->current();
             $entry = $this->assembler->assemble(
                 $call,
                 $response,

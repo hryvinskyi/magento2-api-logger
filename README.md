@@ -18,6 +18,7 @@ Logs the calls made to your store's REST API. Each call is journaled in the Acti
 - Compares a call with another call to the same endpoint.
 - Adds a **REST response codes** widget to the Activity Log dashboard.
 - Removes old calls with the Activity Log's retention job.
+- Stores the caller's IP address as `hryvinskyi/magento2-client-address` reads it. Behind a proxy, name the header the proxy sets in **Stores > Configuration > General > Web > Visitor Address**; else the address is the one Magento resolves, whose first `X-Forwarded-For` entry the caller can write.
 
 ## Requirements
 
@@ -25,6 +26,7 @@ Logs the calls made to your store's REST API. Each call is journaled in the Acti
 - Magento 2.4.x (Open Source or Adobe Commerce)
 - `hryvinskyi/magento2-activity-log` `^1.3`
 - `hryvinskyi/magento2-base` `^2.3`
+- `hryvinskyi/magento2-client-address` `^1.1`
 
 ## Installation
 
@@ -172,7 +174,7 @@ Run `bin/magento setup:upgrade`. Install `hryvinskyi/magento2-activity-log` firs
 - The cleanup cron job and its settings are replaced by **Keep REST Calls (days)**. The upgrade copies your retention days, or sets `0` if cleanup was off.
 - Secret field names moved to the Activity Log's **Secrets** settings. The upgrade adds your 1.x names to the Activity Log's list and removes the old settings.
 - ACL resources moved under the Activity Log. Check your admin roles.
-- The module no longer replaces `REMOTE_ADDR` with the `CF-Connecting-IP` header. Behind Cloudflare, set the client IP header in Magento's `RemoteAddress` (`alternativeHeaders`).
+- The module no longer replaces `REMOTE_ADDR` with the `CF-Connecting-IP` header. Behind Cloudflare, name `CF-Connecting-IP` in **Stores > Configuration > General > Web > Visitor Address** (`hryvinskyi/magento2-client-address`).
 - Classes removed: `CleanerInterface`, `Cleaner`, `CleanLogs`, `SanitizerInterface`, `Sanitizer`, `InterceptorInterface`, `Interceptor`, `FakeRequest`, and the `ChartData`, `Stats` and `Related` controllers. `ConfigInterface`, `EndpointUrlResolverInterface` and `Rest\ExtractorInterface` changed.
 
 The upgrade also:

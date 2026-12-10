@@ -19,6 +19,7 @@
             <module name="Magento_Webapi"/>
             <module name="Hryvinskyi_Base"/>
             <module name="Hryvinskyi_ActivityLog"/>
+            <module name="Hryvinskyi_ClientAddress"/>
         </sequence>
     </module>
 </config>
